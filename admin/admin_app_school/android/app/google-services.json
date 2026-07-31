@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "536193390039",
+    "firebase_url": "https://smart-school-8c163-default-rtdb.firebaseio.com",
+    "project_id": "smart-school-8c163",
+    "storage_bucket": "smart-school-8c163.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:536193390039:android:9605c236d06e4a1e8c2792",
+        "android_client_info": {
+          "package_name": "com.smartschool"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBLGXWfWFRfHhweZm0CgRT4kPPxEzw2ck8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
