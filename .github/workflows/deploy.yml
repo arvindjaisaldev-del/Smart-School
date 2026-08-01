@@ -1,0 +1,185 @@
+name: Deploy Smart School to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Create output build directory
+        run: mkdir -p build_web
+
+      - name: Build Admin App Web
+        run: |
+          cd admin/admin_app_school
+          flutter pub get
+          flutter build web --release --base-href "/Smart-School/admin/" --output ../../build_web/admin
+
+      - name: Build Student App Web
+        run: |
+          cd studensts/student_app
+          flutter pub get
+          flutter build web --release --base-href "/Smart-School/student/" --output ../../build_web/student
+
+      - name: Build Teacher App Web
+        run: |
+          cd teachers_admin/teacher_admin
+          flutter pub get
+          flutter build web --release --base-href "/Smart-School/teacher/" --output ../../build_web/teacher
+
+      - name: Create Portal Landing Page
+        run: |
+          cat << 'EOF' > build_web/index.html
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Smart School Management Suite</title>
+            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+            <style>
+              * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+              body {
+                background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+                color: #f8fafc;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+              }
+              .container {
+                max-width: 960px;
+                width: 100%;
+                text-align: center;
+              }
+              h1 {
+                font-size: 2.8rem;
+                font-weight: 700;
+                background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                margin-bottom: 12px;
+              }
+              p.subtitle {
+                font-size: 1.1rem;
+                color: #94a3b8;
+                margin-bottom: 44px;
+              }
+              .grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                gap: 24px;
+              }
+              .card {
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 20px;
+                padding: 36px 28px;
+                text-decoration: none;
+                color: inherit;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                backdrop-filter: blur(12px);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+              }
+              .card:hover {
+                transform: translateY(-8px);
+                border-color: #38bdf8;
+                box-shadow: 0 16px 32px rgba(56, 189, 248, 0.2);
+                background: rgba(56, 189, 248, 0.08);
+              }
+              .icon {
+                font-size: 3.2rem;
+                margin-bottom: 20px;
+              }
+              .card h2 {
+                font-size: 1.5rem;
+                font-weight: 600;
+                margin-bottom: 10px;
+                color: #f8fafc;
+              }
+              .card p {
+                font-size: 0.95rem;
+                color: #94a3b8;
+                line-height: 1.5;
+              }
+              .badge {
+                margin-top: 16px;
+                display: inline-block;
+                padding: 6px 14px;
+                background: rgba(56, 189, 248, 0.15);
+                color: #38bdf8;
+                border-radius: 20px;
+                font-size: 0.8rem;
+                font-weight: 600;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="container">
+              <h1>Smart School Cloud Suite</h1>
+              <p class="subtitle">Select a portal to access your role-based Smart School Web Application</p>
+              <div class="grid">
+                <a href="./admin/" class="card">
+                  <div class="icon">👑</div>
+                  <h2>Admin Portal</h2>
+                  <p>Manage students, teachers, classes, fees, and school operations.</p>
+                  <span class="badge">Launch App &rarr;</span>
+                </a>
+                <a href="./teacher/" class="card">
+                  <div class="icon">👨‍🏫</div>
+                  <h2>Teacher Portal</h2>
+                  <p>Attendance tracking, class schedules, notices, and student evaluations.</p>
+                  <span class="badge">Launch App &rarr;</span>
+                </a>
+                <a href="./student/" class="card">
+                  <div class="icon">🎓</div>
+                  <h2>Student Portal</h2>
+                  <p>View timetable, attendance status, notices, homework, and fee reports.</p>
+                  <span class="badge">Launch App &rarr;</span>
+                </a>
+              </div>
+            </div>
+          </body>
+          </html>
+          EOF
+
+      - name: Upload GitHub Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'build_web'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
