@@ -42,22 +42,28 @@ jobs:
         run: |
           cd admin/admin_app_school
           flutter pub get
-          flutter build web --release --base-href "/Smart-School/admin/" --output ../../build_web/admin
-          cp ../../build_web/admin/index.html ../../build_web/admin/404.html
+          flutter build web --release --base-href "/Smart-School/admin/"
+          mkdir -p ../../build_web/admin
+          cp -r build/web/* ../../build_web/admin/
+          cp build/web/index.html ../../build_web/admin/404.html
 
       - name: Build Student App Web
         run: |
           cd studensts/student_app
           flutter pub get
-          flutter build web --release --base-href "/Smart-School/student/" --output ../../build_web/student
-          cp ../../build_web/student/index.html ../../build_web/student/404.html
+          flutter build web --release --base-href "/Smart-School/student/"
+          mkdir -p ../../build_web/student
+          cp -r build/web/* ../../build_web/student/
+          cp build/web/index.html ../../build_web/student/404.html
 
       - name: Build Teacher App Web
         run: |
           cd teachers_admin/teacher_admin
           flutter pub get
-          flutter build web --release --base-href "/Smart-School/teacher/" --output ../../build_web/teacher
-          cp ../../build_web/teacher/index.html ../../build_web/teacher/404.html
+          flutter build web --release --base-href "/Smart-School/teacher/"
+          mkdir -p ../../build_web/teacher
+          cp -r build/web/* ../../build_web/teacher/
+          cp build/web/index.html ../../build_web/teacher/404.html
 
       - name: Disable Jekyll and Add 404 Fallback
         run: |
