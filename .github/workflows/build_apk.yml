@@ -1,0 +1,74 @@
+name: Build Android APKs
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apks:
+    name: Build Android APKs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Create output directory
+        run: mkdir -p apks
+
+      - name: Build Admin App APK
+        run: |
+          cd admin/admin_app_school
+          flutter pub get
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk '../../apks/SmartSchool-Admin.apk'
+
+      - name: Build Student App APK
+        run: |
+          cd studensts/student_app
+          flutter pub get
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk '../../apks/SmartSchool-Student.apk'
+
+      - name: Build Teacher App APK
+        run: |
+          cd teachers_admin/teacher_admin
+          flutter pub get
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk '../../apks/SmartSchool-Teacher.apk'
+
+      - name: Upload Admin App APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartSchool-Admin-APK
+          path: apks/SmartSchool-Admin.apk
+
+      - name: Upload Student App APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartSchool-Student-APK
+          path: apks/SmartSchool-Student.apk
+
+      - name: Upload Teacher App APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartSchool-Teacher-APK
+          path: apks/SmartSchool-Teacher.apk
+
+      - name: Upload All APKs Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartSchool-All-APKs
+          path: apks/*.apk
