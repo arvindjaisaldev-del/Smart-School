@@ -42,19 +42,27 @@ jobs:
         run: |
           cd admin/admin_app_school
           flutter pub get
-          flutter build web --release --web-renderer html --base-href "/Smart-School/admin/" --output ../../build_web/admin
+          flutter build web --release --base-href "/Smart-School/admin/" --output ../../build_web/admin
+          cp ../../build_web/admin/index.html ../../build_web/admin/404.html
 
       - name: Build Student App Web
         run: |
           cd studensts/student_app
           flutter pub get
-          flutter build web --release --web-renderer html --base-href "/Smart-School/student/" --output ../../build_web/student
+          flutter build web --release --base-href "/Smart-School/student/" --output ../../build_web/student
+          cp ../../build_web/student/index.html ../../build_web/student/404.html
 
       - name: Build Teacher App Web
         run: |
           cd teachers_admin/teacher_admin
           flutter pub get
-          flutter build web --release --web-renderer html --base-href "/Smart-School/teacher/" --output ../../build_web/teacher
+          flutter build web --release --base-href "/Smart-School/teacher/" --output ../../build_web/teacher
+          cp ../../build_web/teacher/index.html ../../build_web/teacher/404.html
+
+      - name: Disable Jekyll and Add 404 Fallback
+        run: |
+          touch build_web/.nojekyll
+          cp build_web/admin/index.html build_web/404.html
 
       - name: Create Portal Landing Page
         run: |
