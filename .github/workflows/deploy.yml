@@ -42,19 +42,19 @@ jobs:
         run: |
           cd admin/admin_app_school
           flutter pub get
-          flutter build web --release --base-href "/Smart-School/admin/" --output ../../build_web/admin
+          flutter build web --release --web-renderer html --base-href "/Smart-School/admin/" --output ../../build_web/admin
 
       - name: Build Student App Web
         run: |
           cd studensts/student_app
           flutter pub get
-          flutter build web --release --base-href "/Smart-School/student/" --output ../../build_web/student
+          flutter build web --release --web-renderer html --base-href "/Smart-School/student/" --output ../../build_web/student
 
       - name: Build Teacher App Web
         run: |
           cd teachers_admin/teacher_admin
           flutter pub get
-          flutter build web --release --base-href "/Smart-School/teacher/" --output ../../build_web/teacher
+          flutter build web --release --web-renderer html --base-href "/Smart-School/teacher/" --output ../../build_web/teacher
 
       - name: Create Portal Landing Page
         run: |
